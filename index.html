@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>note記事ダッシュボード</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <h1>📊 note分析</h1>
+        <p class="subtitle">購入noteリサーチリスト</p>
+      </div>
+      <nav id="nav">
+        <div class="nav-section">
+          <span class="nav-label">ダッシュボード</span>
+          <a href="#" class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">📈</span>概要
+          </a>
+          <a href="#" class="nav-item" data-view="all">
+            <span class="nav-icon">📋</span>全記事一覧
+          </a>
+          <a href="#" class="nav-item" data-view="authors">
+            <span class="nav-icon">👤</span>著者ランキング
+          </a>
+          <a href="#" class="nav-item" data-view="tracking">
+            <span class="nav-icon">👁️</span>追跡中一覧
+          </a>
+        </div>
+        <div class="nav-section">
+          <span class="nav-label">SNS運用</span>
+          <a href="#" class="nav-item" data-category="X運用">
+            <span class="nav-icon">𝕏</span>X運用
+          </a>
+          <a href="#" class="nav-item" data-category="Threads運用">
+            <span class="nav-icon">🧵</span>Threads運用
+          </a>
+          <a href="#" class="nav-item" data-category="Instagram運用">
+            <span class="nav-icon">📸</span>Instagram運用
+          </a>
+          <a href="#" class="nav-item" data-category="その他SNS運用">
+            <span class="nav-icon">📱</span>その他SNS
+          </a>
+        </div>
+        <div class="nav-section">
+          <span class="nav-label">ライフスタイル</span>
+          <a href="#" class="nav-item" data-category="占い・スピリチュアル">
+            <span class="nav-icon">🔮</span>占い・スピリチュアル
+          </a>
+          <a href="#" class="nav-item" data-category="心理学・メンタル">
+            <span class="nav-icon">🧠</span>心理学・メンタル
+          </a>
+          <a href="#" class="nav-item" data-category="子育て・育児">
+            <span class="nav-icon">👶</span>子育て・育児
+          </a>
+          <a href="#" class="nav-item" data-category="美容・健康">
+            <span class="nav-icon">💄</span>美容・健康
+          </a>
+          <a href="#" class="nav-item" data-category="恋愛・マッチングアプリ">
+            <span class="nav-icon">💕</span>恋愛・マッチング
+          </a>
+        </div>
+        <div class="nav-section">
+          <span class="nav-label">ビジネス</span>
+          <a href="#" class="nav-item" data-category="ビジネス・マーケティング">
+            <span class="nav-icon">💼</span>ビジネス
+          </a>
+          <a href="#" class="nav-item" data-category="夫婦・パートナー">
+            <span class="nav-icon">💑</span>夫婦・パートナー
+          </a>
+          <a href="#" class="nav-item" data-category="キャリア・転職">
+            <span class="nav-icon">🏢</span>キャリア・転職
+          </a>
+          <a href="#" class="nav-item" data-category="投資・金融">
+            <span class="nav-icon">💰</span>投資・金融
+          </a>
+          <a href="#" class="nav-item" data-category="AI・テクノロジー">
+            <span class="nav-icon">🤖</span>AI・テクノロジー
+          </a>
+          <a href="#" class="nav-item" data-category="副業・稼ぎ方・note">
+            <span class="nav-icon">💡</span>副業・稼ぎ方
+          </a>
+          <a href="#" class="nav-item" data-category="その他">
+            <span class="nav-icon">📦</span>その他
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="refresh-btn" onclick="refreshData()">🔄 データ更新</button>
+        <p class="last-update" id="last-update">最終更新: --</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main">
+      <!-- Top Bar -->
+      <header id="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+          <h2 id="page-title">ダッシュボード</h2>
+        </div>
+        <div class="topbar-right">
+          <div class="search-box">
+            <input type="text" id="global-search" placeholder="記事を検索..." oninput="handleSearch(this.value)">
+          </div>
+          <a href="https://docs.google.com/spreadsheets/d/1JtBk6RkUk565_GxwT2YRjbtK0HY6xODIi4GEntvN79A/edit" target="_blank" class="sheet-link">📊 スプレッドシート</a>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div id="content">
+        <!-- Loading -->
+        <div id="loading" class="loading-overlay">
+          <div class="spinner"></div>
+          <p>データを読み込み中...</p>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="view-dashboard" class="view">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-total">--</div>
+              <div class="kpi-label">総記事数</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-avg-price">--</div>
+              <div class="kpi-label">平均価格</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-total-sales">--</div>
+              <div class="kpi-label">推定総売上</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-avg-likes">--</div>
+              <div class="kpi-label">平均スキ数</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-authors">--</div>
+              <div class="kpi-label">著者数</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-categories">--</div>
+              <div class="kpi-label">カテゴリ数</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>カテゴリ別記事数</h3>
+              <canvas id="chart-categories"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>価格帯分布</h3>
+              <canvas id="chart-prices"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>スキ数 TOP10</h3>
+              <canvas id="chart-top-likes"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>推定売上 TOP10</h3>
+              <canvas id="chart-top-sales"></canvas>
+            </div>
+          </div>
+
+          <!-- Top Articles Table -->
+          <div class="section-card">
+            <h3>高パフォーマンス記事 TOP20</h3>
+            <div class="table-wrapper">
+              <table id="top-articles-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>タイトル</th>
+                    <th>著者</th>
+                    <th>カテゴリ</th>
+                    <th>スキ数</th>
+                    <th>価格</th>
+                    <th>推定売上</th>
+                  </tr>
+                </thead>
+                <tbody id="top-articles-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category / All Articles View -->
+        <div id="view-articles" class="view" style="display:none">
+          <div class="filter-bar">
+            <select id="filter-sort" onchange="applyFilters()">
+              <option value="likes-desc">スキ数（多い順）</option>
+              <option value="likes-asc">スキ数（少ない順）</option>
+              <option value="price-desc">価格（高い順）</option>
+              <option value="price-asc">価格（安い順）</option>
+              <option value="sales-desc">推定売上（多い順）</option>
+              <option value="date-desc">記録日（新しい順）</option>
+              <option value="date-asc">記録日（古い順）</option>
+            </select>
+            <select id="filter-price" onchange="applyFilters()">
+              <option value="">全価格帯</option>
+              <option value="0-500">〜500円</option>
+              <option value="500-1000">500〜1,000円</option>
+              <option value="1000-3000">1,000〜3,000円</option>
+              <option value="3000-5000">3,000〜5,000円</option>
+              <option value="5000-10000">5,000〜10,000円</option>
+              <option value="10000-">10,000円〜</option>
+            </select>
+            <span id="article-count" class="filter-count">0件</span>
+          </div>
+          <div class="table-wrapper">
+            <table id="articles-table">
+              <thead>
+                <tr>
+                  <th class="sortable" onclick="sortTable('index')">#</th>
+                  <th class="sortable" onclick="sortTable('title')">タイトル</th>
+                  <th class="sortable" onclick="sortTable('author')">著者</th>
+                  <th class="sortable" onclick="sortTable('likes')">スキ数</th>
+                  <th class="sortable" onclick="sortTable('reviews')">高評価</th>
+                  <th class="sortable" onclick="sortTable('price')">価格</th>
+                  <th class="sortable" onclick="sortTable('sales')">推定売上</th>
+                  <th>タグ</th>
+                </tr>
+              </thead>
+              <tbody id="articles-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Authors View -->
+        <div id="view-authors" class="view" style="display:none">
+          <div class="filter-bar">
+            <select id="author-sort" onchange="renderAuthors()">
+              <option value="articles-desc">記事数（多い順）</option>
+              <option value="total-sales-desc">推定総売上（多い順）</option>
+              <option value="avg-likes-desc">平均スキ数（多い順）</option>
+              <option value="avg-price-desc">平均価格（高い順）</option>
+            </select>
+            <span id="author-count" class="filter-count">0名</span>
+          </div>
+          <div class="authors-grid" id="authors-grid"></div>
+        </div>
+
+        <!-- Tracking View -->
+        <div id="view-tracking" class="view" style="display:none">
+          <div class="table-wrapper">
+            <table id="tracking-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>タイトル</th>
+                  <th>著者</th>
+                  <th>スキ数</th>
+                  <th>高評価</th>
+                  <th>価格</th>
+                  <th>推定売上</th>
+                  <th>経過日数</th>
+                </tr>
+              </thead>
+              <tbody id="tracking-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
